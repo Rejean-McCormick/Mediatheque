@@ -7,7 +7,7 @@ address = "localhost"
 port = 8501
 runOnSave = false
 fileWatcherType = "auto"
-enableCORS = false
+enableCORS = true
 enableXsrfProtection = true
 maxUploadSize = 1024
 
