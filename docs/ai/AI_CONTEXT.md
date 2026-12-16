@@ -1,6 +1,6 @@
-<!-- textometry-doc-20261212:begin -->
-> **Mise à jour du 12 décembre 2026.** Extension Textometry v0.8.1 : architecture et feuille de route v0.9. [Lire la documentation actuelle](../TEXTOMETRY_ARCHITECTURE.md)
-<!-- textometry-doc-20261212:end -->
+<!-- textometry-doc-v10-qualified:begin -->
+> **14 décembre 2026 — Textometry v1.0 qualifiée.** 74 tests unitaires, 138 contrôles fonctionnels, 7 contrôles Edge, 44 empreintes applicatives et 6 fichiers protégés revérifiés. Le faux négatif de chemins Windows a été réévalué sans relancer les audits. Revue visuelle non effectuée; 23 exceptions TEI maintenues. Ne pas confondre v1.0 Textometry avec la version du moteur partagé. Le multilingue textométrique reste à développer. [Documentation actuelle](../TEXTOMETRY_ARCHITECTURE.md).
+<!-- textometry-doc-v10-qualified:end -->
 
 <!-- koa-multilingual-v6-20261129:begin -->
 > **Référence de développement multilingue :** [Architecture multilingue du dépôt](../MULTILINGUE_ARCHITECTURE.md). Elle décrit le fonctionnement cible achevé et prévaut sur les anciennes orientations linguistiques. Les [adaptations et vérifications du code](../CODE_A_METTRE_A_JOUR_MULTILINGUE.md) sont suivies séparément. Les états de version, preuves historiques, verrous et contrats d’exécution propriétaires restent inchangés.

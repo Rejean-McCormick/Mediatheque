@@ -3,6 +3,8 @@ import array, urllib.parse
 import pandas as pd
 import streamlit as st
 from . import textometry_tei as tei,textometry_service as svc
+from . import textometry_structure_ui as structure_ui
+from . import textometry_structure_search_ui as str_ui
 
 def bound(root,r,meta):
     d=dict(r);prefix=tei.BASE+'blob/'+tei.REV+'/'
@@ -39,10 +41,12 @@ def notice(db,root,meta,r,label,jump_doc):
         selectable=[i for i,a in enumerate(shown) if a.get('mapping')=='range']
         if x['alignment'] not in ('exact_whitespace','exact_substring','exact_insertion','exact_xml_prefix') or not selectable:return
         i=st.selectbox('Division alignée',selectable,format_func=lambda i:shown[i]['path']+' '+shown[i]['heading'],key=f'tei_section_{r["id"]}_{kind}_{page}');a=shown[i]
+        prof=dict(db.execute('SELECT * FROM documents WHERE id=?',(r['id'],)).fetchone())
+        structure_ui.render(db,root,prof,x,a,kind,label)
+        st.button('Explorer la hiérarchie de cette division',key='str_from_tei_'+str(r['id']),on_click=str_ui.jump_structure,args=(r['id'],a['path']))
         targets=[v[0] for v in db.execute("SELECT p.target FROM stat_profiles p JOIN stat_targets t ON t.target=p.target WHERE p.doc=? AND t.kind='theme' ORDER BY p.n DESC,p.target",(r['id'],))]
         if targets:
             t=st.selectbox('Cible à surligner (peut être absente de cette division)',targets,format_func=label,key='tei_target_'+str(r['id']))
-            prof=dict(db.execute('SELECT * FROM documents WHERE id=?',(r['id'],)).fetchone())
             st.button('Ouvrir les 200 premiers mots de la division',key='tei_open_'+str(r['id']),on_click=open_section,args=(root,prof,a,t,jump_doc))
 
 def catalogue(root,meta,rows,jump_bib):

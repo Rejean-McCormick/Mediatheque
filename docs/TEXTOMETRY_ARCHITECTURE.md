@@ -1,8 +1,8 @@
 # Médiathèque — Extension Textometry
 
-**Révision documentaire : 2026-12-12 · extension v0.8.1.**
+**Révision documentaire : 2026-12-14 · extension Textometry v1.0, qualifiée automatiquement sur Windows.**
 
-Cette fiche décrit l'extension locale réellement livrée de v0.1 à v0.8.1. Elle complète les contrats du moteur partagé, notamment `03_folder_architecture.md`, `04_sqlite_data_model.md`, `10_ps7_contract.md`, `12_gui_spec.md` et `25_source_authority.md`, sans les remplacer. La version de base du moteur reste celle qualifiée par ses propres contrats (0.5.1 dans le snapshot disponible) : **Textometry 0.8.1 n'est pas une nouvelle version globale du moteur.** Les preuves de validation de l'instance sont dans `mediatheque-catho/docs/TEXTOMETRY_ETAT_20261212.md`.
+Cette fiche décrit l'extension locale réellement livrée de v0.1 à v0.9.2.1. Elle complète les contrats du moteur partagé, notamment `03_folder_architecture.md`, `04_sqlite_data_model.md`, `10_ps7_contract.md`, `12_gui_spec.md` et `25_source_authority.md`, sans les remplacer. La version de base du moteur reste celle qualifiée par ses propres contrats (0.5.1 dans le snapshot disponible) : **Textometry 1.0 n'est pas une nouvelle version globale du moteur.** Les preuves de validation de l'instance sont dans `mediatheque-catho/docs/TEXTOMETRY_ETAT_20261212.md`.
 
 ## 1. Frontières
 
@@ -24,6 +24,10 @@ Chemins relatifs au moteur partagé :
 | `…/textometry_relations.py` et `textometry_relations_ui.py` | Communautés, chemins, documents et passages apparentés |
 | `…/textometry_bibliography.py` et `textometry_bibliography_ui.py` | Catalogue candidat, groupes, familles, révision documentée, chronologie |
 | `…/textometry_tei.py`, `textometry_tei_ui.py`, `textometry_tei_alignment.py` | Provenance TEI, catalogue source, alignement, navigation structurelle |
+| `…/textometry_structure.py`, `textometry_structure_ui.py` | Profils structurels, fréquences et densités internes |
+| `…/textometry_structure_search.py`, `textometry_structure_search_ui.py` | Hiérarchie par chemin TEI, intersections exactes, navigation et carte locale |
+| `…/textometry_structure_compare.py`, `textometry_structure_compare_ui.py` | Comparaison, références éditoriales, divisions apparentées |
+| `05_TOOLS/Audit-Structure*.py`, `Audit-TextometryRelease.py` | Audits locaux en lecture seule |
 | `05_TOOLS/Run-TEI.py` et `Refine-TEI.py` | Acquisition/état et raffinement ciblé local |
 | `tests/python/test_textometry_*.py` | Tests unitaires |
 | `tests/python/verify_textometry_instance.py` et `verify_textometry_*_ui.py` | Contrôles sur instance réelle et AppTest |
@@ -68,17 +72,22 @@ La v0.8 ajoute les assertions de source TEI (titre, auteur, responsabilité, dat
 
 Le schéma de reçus reste `tei-0.8.0` après le correctif logiciel v0.8.1. L'alignement vérifie les empreintes XML et TXT et les limites des tokens. `exact_whitespace` : égalité après normalisation des seuls espaces; `exact_substring` : corps unique contenu dans le texte; `exact_insertion` : insertion unique vérifiée, pas de rattachement à travers l'insertion; `exact_xml_prefix` : caractère initial XML non lexical en trop. Les divergences plus complexes restent non alignées. Les jalons sont des ancres, pas des divisions à compter; le raffinement ne mappe pas les ancres vides. Bornes token à base zéro, fin exclusive, fin caractère au prochain mot ou fin de texte, et non nécessairement à la ponctuation XML exacte. Le bouton de navigation ouvre au plus les 200 premiers mots d'une division alignée. Ce n'est pas encore un profil statistique de toute la division.
 
-## 6. Prochain chantier : v0.9 (non livré)
+## 6. Textométrie structurelle (v0.9–v0.9.2.1)
 
-Réutiliser les postings et les plages éditoriales attestées. Pas de nouvelle charte, pas de nouvelle base externe, pas de reconstruction des 26 millions d'associations.
+- `structure-0.9.0` : calcul à la demande sur 128 thèmes. Les positions des notions sont exclues. Le début d'une expression dans `[first,end)` suffit, même si sa fin dépasse la division; dédupliquer les débuts par thème. Dénominateurs en mots, densité/1000, ratio au reste du document (indéfini si dénominateur nul), fréquence attendue `L*N/W`, pic glissant de 200 mots. Aucun test de significativité implicite. Les thèmes absents restent inclus. Les jalons ne sont pas comptés; couverture sur union des intervalles, jamais somme des niveaux imbriqués.
+- `structure-search-0.9.1` : hiérarchie des chemins XML, ancêtres les plus proches présents, divisions non alignées sans statistiques. Intersection ET de 2 à 8 thèmes, présélection exhaustive par `stat_profiles`, puis comptage exact par division. La même position peut satisfaire plusieurs thèmes; la carte locale distingue positions partagées et distinctes. Filtres de type, longueur, minimum, classement par minimum des effectifs/densités/ratios. Compte total et meilleurs 1 000 en interface; pas de matrice matérialisée. Passage vers plus petite division englobante, sinon recouvrements partiels signalés.
+- `structure-compare-0.9.2` : 2 à 4 divisions, 128 dimensions, fréquences, densités, écart max-min, thèmes communs et propres. Cosinus sur racine carrée des effectifs, IDF documentaire facultatif identique à v0.6; profil nul sans cosinus. Recherche apparentée bornée à 1–100 documents présélectionnés (40 par défaut), analyse exacte des divisions filtrées de ces documents, pas exhaustive du corpus. Les résultats de similarité sont descriptifs et non doctrinaux.
+- `koa.editorial-reference/1` : identité document, référence source, version index, révision XML, SHA-256 TXT/XML, chemin, type, `first/end`, `start_char/end_char`; début inclus, fin exclusive. `koa.editorial-selection/1` contient 1–4 références; validation complète avant import/réouverture. Les exports comparaison et similarité ne sont pas des sélections importables. Aucun texte original exporté.
+- v0.9.2.1 : le changement de route interne ne réécrit pas `mesh_view` après instanciation; `queue_structure` prépare `str_mode` et `str_pending` avant les widgets internes. Navigation externe par callback. Ne pas réintroduire l'écriture tardive d'un widget Streamlit.
 
-Critères de conception à valider avant implémentation :
+## 7. Contrat de consolidation v1.0
 
-1. Arborescence selon les vrais chemins et attributs XML; distinguer divisions, titres, paragraphes, vers et jalons. Les divisions non alignées doivent rester visibles sans statistiques positionnelles fabriquées.
-2. Compter les débuts de mots distincts par cible et division sur intervalles `[début, fin)`; décider explicitement et tester le traitement d'une expression traversant une limite. Conserver toutes les références de règles. Dénominateur = longueur réelle de la division, non sa longueur supposée.
-3. Une occurrence peut appartenir à un livre et à son chapitre. Ne jamais sommer aveuglément les niveaux imbriqués ni des plages qui se recouvrent; calculer les agrégats sur l'union des positions distinctes. Une ancre vide n'a pas de densité.
-4. Spécificité interne : distinguer la densité de la division et du reste du document, en traitant les dénominateurs nuls. Progression et comparaison par divisions homologues; conserver les fenêtres statistiques uniformes en parallèle.
-5. Recherche croisée et comparaison de divisions authentiques avec navigation à la source. Commencer par calcul à la demande et mesurer avant d'envisager un cache additionnel versionné; éviter la matérialisation de toutes les combinaisons 4,45 M × 910.
-6. Tests synthétiques : imbrication, limites, chevauchements, ancres, divisions vides, divergences, déduplication, intégrité. Puis mesurer sur l'instance réelle, rejouer les contrôles existants, vérifier le navigateur. La pertinence sémantique et la résolution bibliographique restent des chantiers séparés.
+Le paquet v1.0 rassemble les fichiers applicatifs et tests des 12 livraisons v0.3 à v0.9.2.1, sans changement des services métier ni migration de schéma. Il ajoute un audit de référence et un scénario navigateur facultatif. Les versions de schéma restent inchangées. Le manifeste de livraison enregistre les empreintes des fichiers et les versions antérieures acceptées; l'installateur refuse les conflits locaux, préserve une configuration d'instance existante et sauvegarde les fichiers remplacés. L'installation est une opération de code, pas une reconstruction des données.
 
-Ces critères sont une feuille de route, non la description d'une fonction déjà disponible.
+`Validate-Textometry-v10.py` rejoue les 74 tests unitaires, 3 574 effectifs, audits intégraux structure/recherche, audit comparaison et 8 familles AppTest (138 contrôles attendus), vérifie l'identité des données et compare SHA-256 des bases/configuration/calibration avant/après. Il mesure trois grandes œuvres sans seuil de performance arbitraire. Playwright peut tester la navigation, les téléchargements et la réimportation effective via un serveur isolé en boucle locale; son absence ou un échec n'est pas un succès. Les logs restent locaux; seul le diagnostic JSON est compressé. L'examen visuel humain demeure distinct.
+
+La qualification v1.0 a été exécutée sur une seule installation Windows consolidée, puis clôturée le 14 décembre 2026. Les 74 tests unitaires, les 138 contrôles fonctionnels cumulés, les 7 contrôles Edge, les 13 contrôles d’intégrité et les 3 574 vérifications statistiques sont positifs. Les 44 empreintes applicatives (hors configuration locale) et les 6 fichiers protégés ont été revérifiés. Le faux négatif final du validateur Windows (séparateurs de chemins) a été réévalué par QualificationFix, sans rejouer les tests; le rapport original reste conservé. `complete`, `automated_complete` et `browser_qualified` sont vrais; `visual_review_done` reste faux. Les 23 exceptions TEI restent explicitement admises, sans affaiblissement du parseur. L'extension anglaise/multilingue est un chantier ultérieur, sans nouveau Kristal ni mélange de positions entre langues.
+
+## 8. Gel et évolution
+
+Le gel concerne le socle latin qualifié, pas la totalité du moteur partagé ni les futurs corpus. Toute modification des règles lexicales, de la normalisation, des offsets ou des sources exige une nouvelle identité de compilation et une qualification appropriée. L’extension multilingue doit auditer les dépendances linguistiques, préserver les données latines et garder les calibrations propres aux corpus. Les comparaisons interlinguistiques ne sont pas livrées en v1.0.

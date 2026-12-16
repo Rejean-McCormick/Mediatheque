@@ -1,6 +1,14 @@
-<!-- textometry-doc-20261212:begin -->
-> **Mise à jour du 12 décembre 2026.** Extension Textometry v0.8.1 : architecture et feuille de route v0.9. [Lire la documentation actuelle](docs/TEXTOMETRY_ARCHITECTURE.md)
-<!-- textometry-doc-20261212:end -->
+<!-- textometry-doc-v10-qualified:begin -->
+## Textometry 1.0 — qualified Latin baseline
+
+The shared Médiathèque engine provides source preservation, content-instance services and local corpus analysis. Textometry 1.0 is a qualified extension, not a replacement for the engine’s own 0.5.1 version contract. The Catholic library is a separate sibling instance; source data and databases are not distributed with the engine.
+
+Textometry supports lexical and thematic search, calibrated profiles, co-occurrence maps, document and passage similarity, bibliography, TEI navigation, cross-division search, structural comparison and persistent editorial references.
+
+**Release status (2026-12-14):** Textometry 1.0 qualified on Windows: 74 unit tests, 138 cumulative functional checks, 7 real Edge checks, 44 application hashes and 6 protected files verified. 23 known TEI exceptions remain outside structural analysis; full human visual review is pending. Multilingual textometry is planned, not yet qualified.
+
+[Technical documentation and qualification details](docs/TEXTOMETRY_ARCHITECTURE.md).
+<!-- textometry-doc-v10-qualified:end -->
 
 <!-- koa-multilingual-v6-20261129:begin -->
 > **Référence de développement multilingue :** [Architecture multilingue du dépôt](docs/MULTILINGUE_ARCHITECTURE.md). Elle décrit le fonctionnement cible achevé et prévaut sur les anciennes orientations linguistiques. Les [adaptations et vérifications du code](docs/CODE_A_METTRE_A_JOUR_MULTILINGUE.md) sont suivies séparément. Les états de version, preuves historiques, verrous et contrats d’exécution propriétaires restent inchangés.

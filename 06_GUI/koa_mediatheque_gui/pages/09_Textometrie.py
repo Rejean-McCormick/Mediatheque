@@ -10,11 +10,12 @@ from koa_mediatheque.services import textometry_mesh as mesh
 from koa_mediatheque.services import textometry_map_ui as map_ui
 from koa_mediatheque.services import textometry_relations_ui as rel_ui
 from koa_mediatheque.services import textometry_bibliography_ui as bib_ui
+from koa_mediatheque.services import textometry_structure_search_ui as str_ui
 
 
 
 KIND={'theme':'Thème universel','lemma':'Lemme latin','notion':'Notion catholique'}
-VIEWS=('Recherche simple','Recherche croisée','Explorer un document','Références et historique','Cartographie','Relations','Bibliographie')
+VIEWS=('Recherche simple','Recherche croisée','Explorer un document','Références et historique','Cartographie','Relations','Bibliographie','Structure')
 
 def kind_of(target):
     return 'lemma' if target.startswith('lemma:') else 'notion' if target.startswith('notion:') else 'theme'
@@ -147,7 +148,9 @@ def render_document(db,root,meta,doc,target,label,direct=None):
         dt=mesh.document_targets(db,doc,kinds)
         display_targets(dt,label)
         choose_target(dt,label,doc,None,f'mesh_doc_jump_{doc}_{target}_{kinds}')
-    show=st.checkbox('Afficher le texte local et ses occurrences',value=direct is not None,key='txt_show_'+str(doc)+'_'+target+('_direct' if direct is not None else ''))
+    show_key='txt_show_'+str(doc)+'_'+target+('_direct' if direct is not None else '')
+    if show_key not in st.session_state:st.session_state[show_key]=direct is not None
+    show=st.checkbox('Afficher le texte local et ses occurrences',key=show_key)
     if not show:return
     text=svc.local_text(root,prof);occ,starts=svc.occurrences(db,doc,target,text,prof['n'])
     if len(starts)!=prof['words']:raise ValueError('Nombre de mots non concordant.')
@@ -168,6 +171,7 @@ def render_document(db,root,meta,doc,target,label,direct=None):
     st.dataframe(pd.DataFrame(visible),hide_index=True,width='stretch')
     ref=mesh.make_reference(meta,prof,target,first,end,starts,text)
     remember(ref)
+    st.button('Retrouver le contexte éditorial',key=f'str_from_passage_{doc}_{target}_{first}_{end}',on_click=str_ui.jump_structure,args=(doc,None,ref,[target]))
     st.button('Cartographier ce passage',key=f'map_from_passage_{doc}_{target}_{first}_{end}',on_click=map_ui.jump_map,args=('Passage',doc,ref))
     st.button('Trouver des passages apparentés',key=f'rel_from_passage_{doc}_{target}_{first}_{end}',on_click=rel_ui.jump_relation,args=('Passages apparentés',doc,ref))
     with st.expander('Référence persistante du passage (sans texte)'):
@@ -232,6 +236,8 @@ def render():
             st.session_state['mesh_index']=meta['index_version']
         if 'mesh_pending' in st.session_state:jump_doc(*st.session_state.pop('mesh_pending'))
         view=st.radio('Navigation',VIEWS,horizontal=True,key='mesh_view')
+        if view=='Structure':
+            str_ui.render(db,root,meta,catalog,label,jump_doc);return
         if view=='Bibliographie':
             bib_ui.render(db,root,meta,catalog,label,jump_search,jump_doc,paths.content_root/'03_IMPORTS/textometry-bibliography-reviewed.csv');return
         if view=='Relations':
