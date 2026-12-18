@@ -14,6 +14,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 
+from koa_mediatheque.ui.width_compat import full_width
 from koa_mediatheque.db import (
     database_exists,
     get_db_connection,
@@ -416,7 +417,7 @@ def _render_path_settings() -> tuple[Path, Path, Path, Path, Path, Path]:
     col1, col2 = st.columns(2)
 
     with col1:
-        if st.button("Enregistrer chemins", type="primary", use_container_width=True):
+        if st.button("Enregistrer chemins", type="primary", **full_width(st.button)):
             result = _save_paths_to_session(
                 db_path=str(db_path),
                 storage_root=str(storage_root),
@@ -428,7 +429,7 @@ def _render_path_settings() -> tuple[Path, Path, Path, Path, Path, Path]:
             render_result_messages(result)
 
     with col2:
-        if st.button("Créer dossiers canoniques", use_container_width=True):
+        if st.button("Créer dossiers canoniques", **full_width(st.button)):
             result = _create_required_directories(
                 db_path=db_path,
                 storage_root=storage_root,
@@ -500,7 +501,7 @@ def _render_database_settings(
         help="À utiliser seulement pour réinitialiser explicitement une base locale.",
     )
 
-    if st.button("Initialiser base SQLite", type="primary", use_container_width=True):
+    if st.button("Initialiser base SQLite", type="primary", **full_width(st.button)):
         result = _initialize_db(
             db_path=db_path,
             schema_dir=schema_dir,
@@ -537,7 +538,7 @@ def _render_session_state_tools() -> None:
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            if st.button("Effacer sélection", use_container_width=True):
+            if st.button("Effacer sélection", **full_width(st.button)):
                 for key in [
                     SS_SELECTED_VERSION_UUID,
                     SS_SELECTED_MEDIA_UUID,
@@ -556,7 +557,7 @@ def _render_session_state_tools() -> None:
                 st.rerun()
 
         with col2:
-            if st.button("Effacer previews", use_container_width=True):
+            if st.button("Effacer previews", **full_width(st.button)):
                 for key in [
                     SS_CHATGPT_VALIDATION_RESULT,
                     SS_CHATGPT_PREVIEW_ROW,
@@ -575,7 +576,7 @@ def _render_session_state_tools() -> None:
                 st.rerun()
 
         with col3:
-            if st.button("Effacer dernier résultat", use_container_width=True):
+            if st.button("Effacer dernier résultat", **full_width(st.button)):
                 st.session_state.pop(SS_LAST_OPERATION_RESULT, None)
                 st.rerun()
 
@@ -597,7 +598,7 @@ def _render_environment_info() -> None:
 def render_page() -> None:
     configure_page()
 
-    st.title("Settings")
+    st.title("Paramètres")
     st.caption("Configuration locale des chemins, de la base SQLite et de la session")
 
     _safe_get_settings()

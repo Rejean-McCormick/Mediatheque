@@ -14,6 +14,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 
+from koa_mediatheque.ui.width_compat import full_width
 from koa_mediatheque.db import get_db_connection
 from koa_mediatheque.models import ImportPreview, KoaMessage, OperationResult
 from koa_mediatheque.services.xlsx_compare_service import compare_xlsx_to_sqlite
@@ -205,7 +206,7 @@ def _render_export_tab(
     with st.expander("Filtres appliqués", expanded=False):
         st.json(filters)
 
-    if st.button("Exporter XLSX", type="primary", use_container_width=True):
+    if st.button("Exporter XLSX", type="primary", **full_width(st.button)):
         validation_error = _validate_db_path(db_path, "ExportLibraryXlsx")
         if validation_error is not None:
             st.session_state[SS_LAST_OPERATION_RESULT] = validation_error
@@ -245,7 +246,7 @@ def _render_export_tab(
                         data=file,
                         file_name=output_path.name,
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        use_container_width=True,
+                        **full_width(st.download_button),
                     )
         except Exception as exc:
             result = _make_error_result(
@@ -342,7 +343,7 @@ def _render_preview_details(preview: ImportPreview | None) -> None:
     with st.expander("Changements détaillés", expanded=True):
         st.dataframe(
             df,
-            use_container_width=True,
+            **full_width(st.dataframe),
             hide_index=True,
         )
 
@@ -553,7 +554,7 @@ def _render_import_tab(
     preview: ImportPreview | None = st.session_state.get(SS_XLSX_IMPORT_PREVIEW)
 
     with col1:
-        if st.button("Prévisualiser import", use_container_width=True):
+        if st.button("Prévisualiser import", **full_width(st.button)):
             preview = _run_preview_import(
                 db_path=db_path,
                 xlsx_path=xlsx_path,
@@ -561,7 +562,7 @@ def _render_import_tab(
             )
 
     with col2:
-        if st.button("Comparer XLSX / SQLite", use_container_width=True):
+        if st.button("Comparer XLSX / SQLite", **full_width(st.button)):
             preview = _run_compare(
                 db_path=db_path,
                 xlsx_path=xlsx_path,
@@ -583,7 +584,7 @@ def _render_import_tab(
         "Appliquer import XLSX",
         type="primary",
         disabled=not confirm_apply,
-        use_container_width=True,
+        **full_width(st.button),
     ):
         result = _run_apply_import(
             db_path=db_path,
@@ -599,7 +600,7 @@ def _render_import_tab(
 def render_page() -> None:
     configure_page()
 
-    st.title("XLSX Export / Import")
+    st.title("Import et export XLSX")
     st.caption("Round-trip contrôlé : SQLite → XLSX → preview → validation → SQLite")
 
     settings = _safe_get_settings()

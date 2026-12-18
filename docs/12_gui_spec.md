@@ -1,3 +1,7 @@
+<!-- koa-documentary-workspace-ui-070:begin -->
+> **Évolution documentaire — UI 0.7.0 :** [Espace documentaire cible](28_documentary_workspace.md). Cette spécification précise et complète les prescriptions de présentation historiques ; les modèles, contrats et frontières propriétaires restent applicables. Le statut de l’Engine reste indépendant de la version UI.
+<!-- koa-documentary-workspace-ui-070:end -->
+
 # 12 — GUI Specification
 
 **Project:** Médiathèque kOA

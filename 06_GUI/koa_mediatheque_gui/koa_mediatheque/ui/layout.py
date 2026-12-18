@@ -5,6 +5,8 @@ from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
 
+from koa_mediatheque.ui.width_compat import full_width
+from koa_mediatheque.ui.brand import render_identity
 from koa_mediatheque.workspace import get_workspace_paths
 
 
@@ -207,8 +209,12 @@ def _render_messages(messages: list[Any], *, kind: str) -> None:
             st.info(f"{text}{suffix}")
 
 
-def configure_page() -> None:
+def configure_page(*, root: bool = False) -> None:
     st = _st()
+
+    if not root and st.session_state.get("_koa_ui_router"):
+        _ensure_session_defaults()
+        return
 
     st.set_page_config(
         page_title=APP_PUBLIC_NAME,
@@ -222,6 +228,7 @@ def configure_page() -> None:
         },
     )
 
+    render_identity(st)
     _ensure_session_defaults()
 
 
@@ -231,76 +238,73 @@ def render_sidebar_settings() -> dict[str, Any]:
     _ensure_sidebar_widget_defaults()
 
     with st.sidebar:
-        st.title(APP_SHORT_NAME)
-        st.caption(APP_TECHNICAL_NAME)
+        st.caption(get_workspace_paths().content_root.name)
+        active_db = Path(str(st.session_state.get(WIDGET_DB_PATH) or ""))
+        with st.expander("Chemins et stockage", expanded=False):
+            st.caption("Base active : " + (active_db.parent.parent.name if active_db.is_file() else "à vérifier"))
+            st.text_input(
+                "Base SQLite",
+                key=WIDGET_DB_PATH,
+                on_change=_sync_sidebar_paths_to_session,
+                help="Chemin vers 01_DB/koa_mediatheque.sqlite.",
+            )
 
-        st.divider()
+            st.text_input(
+                "Stockage local",
+                key=WIDGET_STORAGE_ROOT,
+                on_change=_sync_sidebar_paths_to_session,
+                help="Chemin vers 02_STORAGE.",
+            )
 
-        st.text_input(
-            "Base SQLite",
-            key=WIDGET_DB_PATH,
-            on_change=_sync_sidebar_paths_to_session,
-            help="Chemin vers 01_DB/koa_mediatheque.sqlite.",
-        )
+            st.text_input(
+                "Imports",
+                key=WIDGET_IMPORTS_ROOT,
+                on_change=_sync_sidebar_paths_to_session,
+                help="Chemin vers 03_IMPORTS.",
+            )
 
-        st.text_input(
-            "Stockage local",
-            key=WIDGET_STORAGE_ROOT,
-            on_change=_sync_sidebar_paths_to_session,
-            help="Chemin vers 02_STORAGE.",
-        )
+            st.text_input(
+                "Exports",
+                key=WIDGET_EXPORTS_ROOT,
+                on_change=_sync_sidebar_paths_to_session,
+                help="Chemin vers 04_EXPORTS.",
+            )
 
-        st.text_input(
-            "Imports",
-            key=WIDGET_IMPORTS_ROOT,
-            on_change=_sync_sidebar_paths_to_session,
-            help="Chemin vers 03_IMPORTS.",
-        )
+            st.text_input(
+                "Backups",
+                key=WIDGET_BACKUP_ROOT,
+                on_change=_sync_sidebar_paths_to_session,
+                help="Chemin vers 07_BACKUPS.",
+            )
+        with st.expander("Sélection technique", expanded=False):
+            selected_version_uuid = st.session_state.get(SS_SELECTED_VERSION_UUID)
+            selected_media_uuid = st.session_state.get(SS_SELECTED_MEDIA_UUID)
+            selected_file_path = st.session_state.get(SS_SELECTED_FILE_PATH)
 
-        st.text_input(
-            "Exports",
-            key=WIDGET_EXPORTS_ROOT,
-            on_change=_sync_sidebar_paths_to_session,
-            help="Chemin vers 04_EXPORTS.",
-        )
+            st.caption("Sélection courante")
+            st.text_input(
+                "version_uuid",
+                value=selected_version_uuid or "",
+                disabled=True,
+            )
+            st.text_input(
+                "media_uuid",
+                value=selected_media_uuid or "",
+                disabled=True,
+            )
+            st.text_input(
+                "Fichier",
+                value=selected_file_path or "",
+                disabled=True,
+            )
 
-        st.text_input(
-            "Backups",
-            key=WIDGET_BACKUP_ROOT,
-            on_change=_sync_sidebar_paths_to_session,
-            help="Chemin vers 07_BACKUPS.",
-        )
+            st.divider()
 
-        st.divider()
-
-        selected_version_uuid = st.session_state.get(SS_SELECTED_VERSION_UUID)
-        selected_media_uuid = st.session_state.get(SS_SELECTED_MEDIA_UUID)
-        selected_file_path = st.session_state.get(SS_SELECTED_FILE_PATH)
-
-        st.caption("Sélection courante")
-        st.text_input(
-            "version_uuid",
-            value=selected_version_uuid or "",
-            disabled=True,
-        )
-        st.text_input(
-            "media_uuid",
-            value=selected_media_uuid or "",
-            disabled=True,
-        )
-        st.text_input(
-            "Fichier",
-            value=selected_file_path or "",
-            disabled=True,
-        )
-
-        st.divider()
-
-        if st.button("Réinitialiser la sélection", use_container_width=True):
-            st.session_state[SS_SELECTED_VERSION_UUID] = None
-            st.session_state[SS_SELECTED_MEDIA_UUID] = None
-            st.session_state[SS_SELECTED_FILE_PATH] = None
-            st.rerun()
+            if st.button("Réinitialiser la sélection", **full_width(st.button)):
+                st.session_state[SS_SELECTED_VERSION_UUID] = None
+                st.session_state[SS_SELECTED_MEDIA_UUID] = None
+                st.session_state[SS_SELECTED_FILE_PATH] = None
+                st.rerun()
 
     db_path = _normalize_path_text(st.session_state.get(WIDGET_DB_PATH))
     storage_root = _normalize_path_text(st.session_state.get(WIDGET_STORAGE_ROOT))

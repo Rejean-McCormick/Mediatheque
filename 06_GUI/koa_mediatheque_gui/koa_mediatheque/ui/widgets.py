@@ -1,5 +1,6 @@
 # 06_GUI/koa_mediatheque_gui/koa_mediatheque/ui/widgets.py
 from __future__ import annotations
+from koa_mediatheque.ui.width_compat import full_width
 
 import json
 from dataclasses import asdict, is_dataclass
@@ -152,7 +153,7 @@ def render_copy_button(label: str, text: str, key: str) -> None:
             label,
             copied_text,
             key=key,
-            use_container_width=True,
+            **full_width(st.copy_button),
         )
         return
 

@@ -13,6 +13,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 
+from koa_mediatheque.ui.width_compat import full_width, metadata_rows
 from koa_mediatheque.db import get_db_connection
 from koa_mediatheque.models import FileFacts, KoaMessage, OperationResult
 from koa_mediatheque.repositories.library_rows_repository import (
@@ -88,7 +89,7 @@ def _make_error_result(
 def _load_library_rows(db_path: Path) -> list[dict[str, Any]]:
     try:
         with get_db_connection(db_path) as connection:
-            return list_library_rows(connection)
+            return list_library_rows(connection, {"limit": 10000})
     except Exception:
         return []
 
@@ -132,6 +133,9 @@ def _render_row_selector(db_path: Path) -> dict[str, Any] | None:
     if not rows:
         st.caption("Aucune ligne disponible dans `library_rows`.")
         return None
+
+    if len(rows) >= 10000:
+        st.warning("Sélecteur limité aux 10 000 premières fiches.")
 
     options: dict[str, str] = {
         _build_row_label(row): str(row["version_uuid"])
@@ -254,9 +258,9 @@ def _render_file_facts(facts: FileFacts | None) -> None:
 
     st.dataframe(
         pd.DataFrame(
-            [{"champ": key, "valeur": value} for key, value in data.items()]
+            metadata_rows(data)
         ),
-        use_container_width=True,
+        **full_width(st.dataframe),
         hide_index=True,
     )
 
@@ -306,9 +310,9 @@ def _render_catalog_row(row: dict[str, Any] | None) -> None:
 
     st.dataframe(
         pd.DataFrame(
-            [{"champ": key, "valeur": value} for key, value in data.items()]
+            metadata_rows(data)
         ),
-        use_container_width=True,
+        **full_width(st.dataframe),
         hide_index=True,
     )
 
@@ -354,7 +358,7 @@ def _render_duplicate_panel(db_path: Path | None, facts: FileFacts | None) -> No
     st.warning(f"{len(duplicates)} ligne(s) avec le même `sha256`.")
     st.dataframe(
         df[visible_columns],
-        use_container_width=True,
+        **full_width(st.dataframe),
         hide_index=True,
     )
 
@@ -376,8 +380,8 @@ def _render_preview(path_value: str | None) -> None:
 def render_page() -> None:
     configure_page()
 
-    st.title("File Preview")
-    st.caption("Prévisualisation locale des fichiers liés à `library_rows`")
+    st.title("Aperçu autonome")
+    st.caption("Consulter une fiche du catalogue ou un chemin local.")
 
     settings = _safe_get_settings()
     db_path = _get_db_path(settings)
@@ -385,12 +389,12 @@ def render_page() -> None:
     last_result = st.session_state.get(SS_LAST_OPERATION_RESULT)
     render_operation_result(last_result)
 
-    tab_catalog, tab_manual = st.tabs(["Depuis la table", "Chemin manuel"])
+    mode = st.radio("Origine", ["Depuis le catalogue", "Chemin ou lien manuel"], horizontal=True)
 
     selected_row: dict[str, Any] | None = None
     selected_path: str | None = None
 
-    with tab_catalog:
+    if mode == "Depuis le catalogue":
         if db_path is None:
             st.warning("Chemin SQLite non configuré.")
         elif not db_path.exists():
@@ -408,7 +412,7 @@ def render_page() -> None:
             selected_row = _render_row_selector(db_path)
             selected_path = _resolve_path_from_row(selected_row)
 
-    with tab_manual:
+    else:
         manual_path = _render_manual_path_input()
         if manual_path:
             selected_path = manual_path
@@ -418,6 +422,18 @@ def render_page() -> None:
         st.session_state[SS_SELECTED_FILE_PATH] = selected_path
 
     st.divider()
+
+    from koa_mediatheque.ui.reference_ui import external_row, render_reference_panel, safe_url
+    if (selected_row and external_row(selected_row)) or safe_url(selected_path):
+        left, right = st.columns(2)
+        with left:
+            _render_catalog_row(selected_row)
+        with right:
+            if selected_row and external_row(selected_row):
+                render_reference_panel(selected_row)
+            else:
+                render_reference_panel(url=selected_path)
+        return
 
     path_obj = Path(selected_path).expanduser() if selected_path else None
     facts: FileFacts | None = None

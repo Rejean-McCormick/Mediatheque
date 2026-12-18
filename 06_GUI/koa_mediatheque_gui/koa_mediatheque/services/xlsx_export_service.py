@@ -380,6 +380,9 @@ def _write_library_sheet(sheet, rows: list[dict[str, Any]]) -> None:
         for col_index, column_name in enumerate(columns, start=1):
             value = _cell_value(xlsx_row.get(column_name, ""))
             cell = sheet.cell(row=row_index, column=col_index, value=value)
+            # Documentary text must remain text, never an executable Excel formula.
+            if isinstance(value, str) and cell.data_type == "f":
+                cell.data_type = "s"
 
             if _is_protected_column(column_name):
                 cell.fill = PatternFill("solid", fgColor=_PROTECTED_FILL)

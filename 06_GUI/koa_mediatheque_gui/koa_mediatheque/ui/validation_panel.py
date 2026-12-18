@@ -1,5 +1,6 @@
 # 06_GUI/koa_mediatheque_gui/koa_mediatheque/ui/validation_panel.py
 from __future__ import annotations
+from koa_mediatheque.ui.width_compat import full_width
 
 import json
 from dataclasses import asdict, is_dataclass
@@ -234,7 +235,7 @@ def _render_changes_summary(changes: list[dict[str, Any]]) -> None:
         st.caption("Actions")
         st.dataframe(
             [{"action": key, "count": value} for key, value in sorted(action_counts.items())],
-            use_container_width=True,
+            **full_width(st.dataframe),
             hide_index=True,
         )
 
@@ -242,7 +243,7 @@ def _render_changes_summary(changes: list[dict[str, Any]]) -> None:
         st.caption("Statuts")
         st.dataframe(
             [{"status": key, "count": value} for key, value in sorted(status_counts.items())],
-            use_container_width=True,
+            **full_width(st.dataframe),
             hide_index=True,
         )
 
@@ -365,7 +366,7 @@ def render_import_preview(preview: Any) -> None:
 
             st.dataframe(
                 rendered_changes,
-                use_container_width=True,
+                **full_width(st.dataframe),
                 hide_index=True,
             )
 

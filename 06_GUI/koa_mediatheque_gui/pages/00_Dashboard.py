@@ -14,6 +14,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 
+from koa_mediatheque.ui.width_compat import full_width
 from koa_mediatheque.db import get_db_connection
 from koa_mediatheque.models import OperationResult
 from koa_mediatheque.repositories.audit_log_repository import list_audit_log
@@ -143,7 +144,7 @@ def _render_distribution(title: str, rows: list[dict[str, Any]], field_name: str
     )
 
     st.markdown(f"#### {title}")
-    st.dataframe(data, use_container_width=True, hide_index=True)
+    st.dataframe(data, **full_width(st.dataframe), hide_index=True)
 
 
 def _render_review_queue(rows: list[dict[str, Any]]) -> None:
@@ -174,7 +175,7 @@ def _render_review_queue(rows: list[dict[str, Any]]) -> None:
 
     st.dataframe(
         df[visible_columns],
-        use_container_width=True,
+        **full_width(st.dataframe),
         hide_index=True,
     )
 
@@ -204,7 +205,7 @@ def _render_recent_rows(rows: list[dict[str, Any]]) -> None:
 
     st.dataframe(
         df[visible_columns].head(10),
-        use_container_width=True,
+        **full_width(st.dataframe),
         hide_index=True,
     )
 
@@ -232,7 +233,7 @@ def _render_recent_audit(db_path: Path) -> None:
 
     st.dataframe(
         df[visible_columns],
-        use_container_width=True,
+        **full_width(st.dataframe),
         hide_index=True,
     )
 
@@ -243,26 +244,26 @@ def _render_quick_actions() -> None:
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
-        if st.button("Ouvrir table", use_container_width=True):
+        if st.button("Ouvrir table", **full_width(st.button)):
             st.switch_page("pages/01_Library_Table.py")
 
     with col2:
-        if st.button("Intake ChatGPT", use_container_width=True):
+        if st.button("Intake ChatGPT", **full_width(st.button)):
             st.switch_page("pages/03_ChatGPT_Intake.py")
 
     with col3:
-        if st.button("Export / Import XLSX", use_container_width=True):
+        if st.button("Export / Import XLSX", **full_width(st.button)):
             st.switch_page("pages/04_XLSX_Export_Import.py")
 
     with col4:
-        if st.button("Sources", use_container_width=True):
+        if st.button("Sources", **full_width(st.button)):
             st.switch_page("pages/07_Sources.py")
 
 
 def render_page() -> None:
     configure_page()
 
-    st.title("Médiathèque kOA")
+    st.title("Tableau de bord détaillé")
     st.caption("Dashboard local — SQLite source de vérité")
 
     settings = _safe_get_settings()

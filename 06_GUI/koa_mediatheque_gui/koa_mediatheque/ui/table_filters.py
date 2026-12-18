@@ -1,5 +1,6 @@
 # 06_GUI/koa_mediatheque_gui/koa_mediatheque/ui/table_filters.py
 from __future__ import annotations
+from koa_mediatheque.ui.width_compat import full_width
 
 import json
 from typing import Any
@@ -238,7 +239,7 @@ def _filter_date_range(
         return df
 
 
-def render_library_filters() -> dict[str, Any]:
+def render_library_filters(df=None) -> dict[str, Any]:
     st = _st()
 
     st.session_state.setdefault(SS_CURRENT_FILTERS, {})
@@ -276,12 +277,28 @@ def render_library_filters() -> dict[str, Any]:
         FALLBACK_EXPORT_DECISION_VALUES,
     )
 
-    with st.expander("Filtres", expanded=True):
-        query = st.text_input(
-            "Recherche",
-            key="koa_filter_query",
-            placeholder="Titre, description, fichier, UUID, tags...",
-        )
+    from koa_mediatheque.ui.reference_ui import collection_names
+    search, collection_col, kind_col, review_col = st.columns([3, 2, 1.5, 1.2])
+    query = search.text_input(
+        "Rechercher dans le catalogue",
+        key="koa_filter_query",
+        placeholder="Titre, thème, domaine, URL, fichier, tags…",
+    )
+    kind = kind_col.selectbox("Contenu", ["Tous", "Références web", "Autres fiches"], key="koa_filter_kind")
+    collections = sorted({name for raw in df["collections_json"] for name in collection_names(raw)}, key=str.casefold) if df is not None and "collections_json" in df else []
+    collection = collection_col.multiselect("Collections", collections, key="koa_filter_collection")
+    human_review_required = review_col.selectbox(
+        "Revue humaine", options=[("all", "Tous"), ("yes", "Oui"), ("no", "Non")],
+        format_func=lambda option: option[1], key="koa_filter_human_review_required",
+    )[0]
+
+    with st.expander("Filtres avancés", expanded=False):
+        tags = sorted({name for raw in df["tags_json"] for name in collection_names(raw)}, key=str.casefold) if df is not None and "tags_json" in df else []
+        queues = sorted({str(x) for x in df["review_queue"].dropna() if str(x).strip()}, key=str.casefold) if df is not None and "review_queue" in df else []
+        tc, qc = st.columns(2)
+        selected_tags = tc.multiselect("Tags", tags, key="koa_filter_tags")
+        selected_queues = qc.multiselect("Files de revue", queues, key="koa_filter_queues")
+
 
         col_left, col_right = st.columns(2)
 
@@ -333,17 +350,6 @@ def render_library_filters() -> dict[str, Any]:
                 options=export_decision_values,
                 key="koa_filter_export_to_public",
             )
-            human_review_required = st.selectbox(
-                "Revue humaine requise",
-                options=[
-                    ("all", "Tous"),
-                    ("yes", "Oui"),
-                    ("no", "Non"),
-                ],
-                format_func=lambda option: option[1],
-                key="koa_filter_human_review_required",
-            )[0]
-
         col_dates_left, col_dates_right, col_reset = st.columns([1, 1, 1])
 
         with col_dates_left:
@@ -363,9 +369,13 @@ def render_library_filters() -> dict[str, Any]:
         with col_reset:
             st.write("")
             st.write("")
-            if st.button("Réinitialiser les filtres", use_container_width=True):
+            def reset_filters():
                 for key in [
                     "koa_filter_query",
+                    "koa_filter_tags",
+                    "koa_filter_queues",
+                    "koa_filter_kind",
+                    "koa_filter_collection",
                     "koa_filter_status",
                     "koa_filter_media_type",
                     "koa_filter_visibility",
@@ -380,12 +390,15 @@ def render_library_filters() -> dict[str, Any]:
                     "koa_filter_updated_to",
                 ]:
                     st.session_state.pop(key, None)
-
                 st.session_state[SS_CURRENT_FILTERS] = {}
-                st.rerun()
+            st.button("Réinitialiser les filtres", **full_width(st.button), on_click=reset_filters)
 
     filters: dict[str, Any] = {
         "query": query.strip(),
+        "tags": selected_tags,
+        "review_queue": selected_queues,
+        "kind": kind,
+        "collection": collection,
         "status": status,
         "media_type": media_type,
         "visibility": visibility,
@@ -413,7 +426,8 @@ def apply_dataframe_filters(df: Any, filters: dict[str, Any]) -> Any:
 
     filtered = df
 
-    filtered = _filter_contains_text(
+    from koa_mediatheque.ui.reference_ui import search_rows, collection_names, external_row
+    filtered = search_rows(
         filtered,
         str(filters.get("query") or "").strip(),
         [
@@ -434,6 +448,18 @@ def apply_dataframe_filters(df: Any, filters: dict[str, Any]) -> Any:
             "notes",
         ],
     )
+    if filters.get("kind") in ("Références web", "Autres fiches") and not filtered.empty:
+        is_ref = filtered.apply(lambda row: external_row(row), axis=1)
+        filtered = filtered[is_ref if filters["kind"] == "Références web" else ~is_ref]
+    if filters.get("collection") and not filtered.empty and "collections_json" in filtered:
+        wanted = set(filters["collection"])
+        filtered = filtered[filtered["collections_json"].map(lambda raw: bool(wanted.intersection(collection_names(raw))))]
+
+
+    if filters.get("tags") and not filtered.empty and "tags_json" in filtered:
+        wanted = set(filters["tags"])
+        filtered = filtered[filtered["tags_json"].map(lambda raw: bool(wanted.intersection(collection_names(raw))))]
+    filtered = _filter_in_values(filtered, "review_queue", filters.get("review_queue") or [])
 
     filtered = _filter_in_values(
         filtered,

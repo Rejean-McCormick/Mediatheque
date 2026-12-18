@@ -10,6 +10,7 @@ APP_DIR = Path(__file__).resolve().parents[1]
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
+from koa_mediatheque.ui.width_compat import full_width
 from koa_mediatheque.db import get_db_connection
 from koa_mediatheque.services.kristal_source_library_service import (
     get_kristal_source_stats,
@@ -79,7 +80,7 @@ def render_page() -> None:
             "role", "evidence_class", "authority_class", "category", "priority",
             "snapshot_count", "available_snapshot_count", "representation_count", "source_uuid",
         ]
-        st.dataframe(df[[c for c in visible if c in df.columns]], use_container_width=True, hide_index=True)
+        st.dataframe(df[[c for c in visible if c in df.columns]], **full_width(st.dataframe), hide_index=True)
 
         if rows:
             options = {
@@ -96,7 +97,7 @@ def render_page() -> None:
                     "snapshot_id", "retrieved_at", "status", "http_status", "acquisition_method",
                     "representation_count", "final_url", "error",
                 ]
-                st.dataframe(snap_df[[c for c in snap_cols if c in snap_df.columns]], use_container_width=True, hide_index=True)
+                st.dataframe(snap_df[[c for c in snap_cols if c in snap_df.columns]], **full_width(st.dataframe), hide_index=True)
             else:
                 st.caption("Source déclarée, pas encore téléchargée.")
 

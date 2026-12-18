@@ -1,5 +1,6 @@
 # 06_GUI/koa_mediatheque_gui/koa_mediatheque/ui/log_viewer.py
 from __future__ import annotations
+from koa_mediatheque.ui.width_compat import full_width
 
 import json
 from dataclasses import asdict, is_dataclass
@@ -167,9 +168,9 @@ def _render_dataframe(rows: list[dict[str, Any]], *, key: str) -> None:
         import pandas as pd
 
         df = pd.DataFrame(prepared_rows)
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, **full_width(st.dataframe), hide_index=True)
     except Exception:
-        st.dataframe(prepared_rows, use_container_width=True, hide_index=True)
+        st.dataframe(prepared_rows, **full_width(st.dataframe), hide_index=True)
 
 
 def _render_log_detail(rows: list[dict[str, Any]], *, key: str, title: str) -> None:

@@ -5,6 +5,7 @@ import json
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
+from koa_mediatheque.ui.width_compat import full_width
 from koa_mediatheque.workspace import resolve_content_path
 
 
@@ -750,13 +751,13 @@ def render_row_save_button(row: dict[str, Any], updates: dict[str, Any]) -> None
         return
 
     if not updates:
-        st.button("Sauvegarder", disabled=True, use_container_width=True)
+        st.button("Sauvegarder", disabled=True, **full_width(st.button))
         return
 
     col_save, col_reset = st.columns([2, 1])
 
     with col_save:
-        if st.button("Sauvegarder", type="primary", use_container_width=True):
+        if st.button("Sauvegarder", type="primary", **full_width(st.button)):
             connection = _get_connection_from_session()
 
             if connection is None:
@@ -800,6 +801,6 @@ def render_row_save_button(row: dict[str, Any], updates: dict[str, Any]) -> None
                     pass
 
     with col_reset:
-        if st.button("Annuler", use_container_width=True):
+        if st.button("Annuler", **full_width(st.button)):
             st.rerun()
 

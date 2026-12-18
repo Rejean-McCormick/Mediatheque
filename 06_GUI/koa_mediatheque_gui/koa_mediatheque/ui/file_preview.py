@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from koa_mediatheque.ui.width_compat import full_width
 from koa_mediatheque.workspace import resolve_content_path
 
 
@@ -270,7 +271,7 @@ def _render_external_reference(value: str) -> None:
     st = _st()
 
     st.info("Référence externe.")
-    st.link_button("Ouvrir la référence", value, use_container_width=True)
+    st.link_button("Ouvrir la référence", value, **full_width(st.link_button))
     st.code(value, language="text")
 
 
@@ -317,7 +318,7 @@ def render_file_preview(path: str | Path | None) -> None:
                         }
                         for entry in preview_entries
                     ],
-                    use_container_width=True,
+                    **full_width(st.dataframe),
                     hide_index=True,
                 )
             except OSError as exc:
@@ -329,7 +330,7 @@ def render_file_preview(path: str | Path | None) -> None:
 
         try:
             if extension in IMAGE_EXTENSIONS or mimetype.startswith("image/"):
-                st.image(str(file_path), use_container_width=True)
+                st.image(str(file_path), **full_width(st.image))
                 return
 
             if extension in AUDIO_EXTENSIONS or mimetype.startswith("audio/"):
@@ -376,9 +377,9 @@ def render_file_actions(path: str | Path | None) -> None:
     raw_value = str(path).strip()
 
     if _is_url(raw_value):
-        st.link_button("Ouvrir la référence externe", raw_value, use_container_width=True)
+        st.link_button("Ouvrir la référence externe", raw_value, **full_width(st.link_button))
 
-        if st.button("Copier la référence dans la sélection", use_container_width=True):
+        if st.button("Copier la référence dans la sélection", **full_width(st.button)):
             st.session_state[SS_SELECTED_FILE_PATH] = raw_value
             st.success("Référence sélectionnée.")
 
@@ -402,7 +403,7 @@ def render_file_actions(path: str | Path | None) -> None:
         col_open, col_folder, col_reveal, col_download = st.columns(4)
 
         with col_open:
-            if st.button("Ouvrir fichier", use_container_width=True, disabled=file_path.is_dir()):
+            if st.button("Ouvrir fichier", **full_width(st.button), disabled=file_path.is_dir()):
                 result = _call_os_service("open_file", file_path)
 
                 if _operation_success(result) is None:
@@ -416,7 +417,7 @@ def render_file_actions(path: str | Path | None) -> None:
                 st.session_state[SS_LAST_OPERATION_RESULT] = result
 
         with col_folder:
-            if st.button("Ouvrir dossier", use_container_width=True):
+            if st.button("Ouvrir dossier", **full_width(st.button)):
                 result = _call_os_service("open_folder", file_path)
 
                 if _operation_success(result) is None:
@@ -430,7 +431,7 @@ def render_file_actions(path: str | Path | None) -> None:
                 st.session_state[SS_LAST_OPERATION_RESULT] = result
 
         with col_reveal:
-            if st.button("Révéler", use_container_width=True, disabled=file_path.is_dir()):
+            if st.button("Révéler", **full_width(st.button), disabled=file_path.is_dir()):
                 result = _call_os_service("reveal_in_folder", file_path)
 
                 if _operation_success(result) is None:
@@ -451,9 +452,9 @@ def render_file_actions(path: str | Path | None) -> None:
                         data=file_path.read_bytes(),
                         file_name=file_path.name,
                         mime=_guess_mimetype(file_path) or "application/octet-stream",
-                        use_container_width=True,
+                        **full_width(st.download_button),
                     )
                 except OSError as exc:
                     st.error(f"Téléchargement impossible : {exc}")
             else:
-                st.button("Télécharger", disabled=True, use_container_width=True)
+                st.button("Télécharger", disabled=True, **full_width(st.button))

@@ -202,7 +202,10 @@ def render_document(db,root,meta,doc,target,label,direct=None):
         st.dataframe(pd.DataFrame(occ[(int(op)-1)*100:int(op)*100]),hide_index=True,width='stretch')
 
 def render():
-    st.set_page_config(page_title='Médiathèque kOA — Textométrie',layout='wide')
+    if not st.session_state.get('_koa_ui_router'):
+        st.set_page_config(page_title='Médiathèque kOA — Textométrie',layout='wide')
+        from koa_mediatheque.ui.brand import render_identity
+        render_identity(st)
     st.title('Textométrie · Médiathèque kOA')
     paths=get_workspace_paths(); config=paths.content_root/'textometry.instance.toml'
     if not config.is_file():

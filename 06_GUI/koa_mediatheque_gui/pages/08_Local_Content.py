@@ -3,6 +3,7 @@ from __future__ import annotations
 import os, sys
 from pathlib import Path
 
+from koa_mediatheque.ui.width_compat import full_width
 from koa_mediatheque.workspace import get_workspace_paths
 import pandas as pd
 import streamlit as st
@@ -20,7 +21,7 @@ def render_page()->None:
     try: cfg=load_local_workspace_config(cfg_path); plan=plan_local_workspace(cfg)
     except Exception as exc: st.info(f"Configuration non chargée: {exc}"); return
     c1,c2=st.columns(2); c1.metric("Kristals",plan["kristal_count"]); c2.metric("Documents",plan["document_count"])
-    if plan["kristals"]: st.dataframe(pd.DataFrame(plan["kristals"]),use_container_width=True,hide_index=True)
+    if plan["kristals"]: st.dataframe(pd.DataFrame(plan["kristals"]),**full_width(st.dataframe),hide_index=True)
     db_raw=(settings or {}).get("db_path") or (settings or {}).get("koa_db_path") or st.session_state.get("koa_db_path")
     if st.button("Indexer ce workspace",type="primary"):
         db=Path(str(db_raw)).expanduser() if db_raw else None

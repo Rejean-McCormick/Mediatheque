@@ -13,6 +13,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 
+from koa_mediatheque.ui.width_compat import full_width
 from koa_mediatheque.db import get_db_connection
 from koa_mediatheque.models import KoaMessage, OperationResult
 from koa_mediatheque.repositories.audit_log_repository import list_audit_log
@@ -242,7 +243,7 @@ def _render_log_dataframe(
 
     st.dataframe(
         filtered_df[visible_columns],
-        use_container_width=True,
+        **full_width(st.dataframe),
         hide_index=True,
     )
 
@@ -495,7 +496,7 @@ def _render_health_tab(db_path: Path) -> None:
 
     st.dataframe(
         pd.DataFrame(rows),
-        use_container_width=True,
+        **full_width(st.dataframe),
         hide_index=True,
     )
 
@@ -503,7 +504,7 @@ def _render_health_tab(db_path: Path) -> None:
 def render_page() -> None:
     configure_page()
 
-    st.title("Logs")
+    st.title("Journaux")
     st.caption("Audit, intake ChatGPT, imports XLSX et scans fichiers")
 
     settings = _safe_get_settings()

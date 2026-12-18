@@ -14,6 +14,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 
+from koa_mediatheque.ui.width_compat import full_width
 from koa_mediatheque.db import get_db_connection
 from koa_mediatheque.models import KoaMessage, OperationResult, ValidationResult
 from koa_mediatheque.services.chatgpt_intake_service import (
@@ -271,7 +272,7 @@ def _render_validation_actions(
 
     validation = st.session_state.get(SS_CHATGPT_VALIDATION_RESULT)
 
-    if st.button("Valider JSON", type="primary", use_container_width=True):
+    if st.button("Valider JSON", type="primary", **full_width(st.button)):
         validation = _run_json_validation(
             raw_response,
             allow_human_verified_override=allow_human_verified_override,
@@ -419,7 +420,7 @@ def _render_quick_intake_actions(
         if st.button(
             "Valider JSON",
             key="quick_validate_json",
-            use_container_width=True,
+            **full_width(st.button),
         ):
             validation = _run_json_validation(
                 raw_response,
@@ -433,7 +434,7 @@ def _render_quick_intake_actions(
             "Valider et intégrer",
             key="quick_validate_and_integrate",
             type="primary",
-            use_container_width=True,
+            **full_width(st.button),
             disabled=integrate_disabled,
         ):
             result = _run_integrate(
@@ -490,7 +491,7 @@ def _render_preview_actions(
     if st.button(
         "Prévisualiser entrée",
         key="preview_chatgpt_intake",
-        use_container_width=True,
+        **full_width(st.button),
     ):
         result = _run_preview(
             db_path=db_path,
@@ -580,7 +581,7 @@ def _render_ps7_fallback(
 def render_page() -> None:
     configure_page()
 
-    st.title("ChatGPT Intake")
+    st.title("Import depuis ChatGPT")
     st.caption("Chemin fichier + prompt + réponse JSON, sans va-et-vient inutile.")
 
     settings = _safe_get_settings()

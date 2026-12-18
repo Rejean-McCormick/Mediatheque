@@ -1,3 +1,7 @@
+<!-- koa-documentary-workspace-ui-070:begin -->
+> **Évolution documentaire — UI 0.7.0 :** [Espace documentaire cible](../28_documentary_workspace.md). Cette spécification précise et complète les prescriptions de présentation historiques ; les modèles, contrats et frontières propriétaires restent applicables. Le statut de l’Engine reste indépendant de la version UI.
+<!-- koa-documentary-workspace-ui-070:end -->
+
 <!-- textometry-doc-v10-qualified:begin -->
 > **14 décembre 2026 — Textometry v1.0 qualifiée.** 74 tests unitaires, 138 contrôles fonctionnels, 7 contrôles Edge, 44 empreintes applicatives et 6 fichiers protégés revérifiés. Le faux négatif de chemins Windows a été réévalué sans relancer les audits. Revue visuelle non effectuée; 23 exceptions TEI maintenues. Ne pas confondre v1.0 Textometry avec la version du moteur partagé. Le multilingue textométrique reste à développer. [Documentation actuelle](../TEXTOMETRY_ARCHITECTURE.md).
 <!-- textometry-doc-v10-qualified:end -->

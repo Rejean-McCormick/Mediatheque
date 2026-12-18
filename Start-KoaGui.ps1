@@ -1,4 +1,4 @@
-﻿#requires -Version 7.0
+#requires -Version 7.0
 <#
 .SYNOPSIS
 Starts the Médiathèque kOA Streamlit GUI.
@@ -338,19 +338,33 @@ try {
     Write-KoaInfo "Content: $contentRoot"
     Write-KoaInfo "URL: http://$resolvedHost`:$resolvedPort"
 
+    # Facet selected appearance; preserve instance-specific configuration when present.
+    $themeArgs = @()
+    $instanceStreamlitConfig = Join-Path $contentRoot ".streamlit/config.toml"
+    if (-not (Test-Path -LiteralPath $instanceStreamlitConfig)) {
+        $themeArgs = @(
+            '--theme.base', 'light',
+            '--theme.primaryColor', '#1E6864',
+            '--theme.backgroundColor', '#ECECEA',
+            '--theme.secondaryBackgroundColor', '#FAFAF8',
+            '--theme.textColor', '#212728'
+        )
+    }
     Push-Location $contentRoot
     try {
         if (Test-Path -LiteralPath $streamlitExe) {
             & $streamlitExe run $appPath `
                 --server.address $resolvedHost `
                 --server.port $resolvedPort `
-                --server.headless $headless
+                --browser.serverPort $resolvedPort `
+                --server.headless $headless @themeArgs
         }
         else {
             & $venvPython -m streamlit run $appPath `
                 --server.address $resolvedHost `
                 --server.port $resolvedPort `
-                --server.headless $headless
+                --browser.serverPort $resolvedPort `
+                --server.headless $headless @themeArgs
         }
     }
     finally {
