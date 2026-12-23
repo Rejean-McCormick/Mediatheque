@@ -44,6 +44,43 @@ def stable_uuid(label: str) -> str:
     return str(uuid5(NAMESPACE_URL, label))
 
 
+def validate_topology(entries: list[dict[str, Any]], declared_root: Any) -> None:
+    """Check each parent and branch, independently of aggregate manifest counts."""
+    kinds: dict[str, str] = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("Malformed Kristal hierarchy entry")
+        ref = entry.get("kristal_ref")
+        kind = entry.get("kind")
+        if not isinstance(ref, str) or not ref.strip() or ref != ref.strip():
+            raise ValueError("Invalid kristal_ref in hierarchy manifest")
+        if ref in kinds:
+            raise ValueError("Duplicate kristal_ref in hierarchy manifest")
+        if not isinstance(kind, str) or kind not in {"university", "voie", "course"}:
+            raise ValueError(f"Unknown Kristal kind for {ref}")
+        kinds[ref] = kind
+
+    roots = [ref for ref, kind in kinds.items() if kind == "university"]
+    if len(roots) != 1 or (declared_root is not None and declared_root != roots[0]):
+        raise ValueError("Invalid UCKK university root")
+    branches = {ref: 0 for ref, kind in kinds.items() if kind == "voie"}
+    for entry in entries:
+        ref = entry["kristal_ref"]
+        parent = entry.get("parent_kristal_ref")
+        if kinds[ref] == "university":
+            if parent is not None:
+                raise ValueError("The university must be the root")
+        elif kinds[ref] == "voie":
+            if parent != roots[0]:
+                raise ValueError(f"Voie outside the university: {ref}")
+        elif not isinstance(parent, str) or parent not in branches:
+            raise ValueError(f"Course without a voie: {ref}")
+        else:
+            branches[parent] += 1
+    if len(branches) != 10 or any(count != 10 for count in branches.values()):
+        raise ValueError("UCKK requires ten voies with ten courses each")
+
+
 def build_kristals(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     manifest_path = root / "manifest.json"
     if not manifest_path.is_file():
@@ -53,9 +90,7 @@ def build_kristals(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if not isinstance(entries, list):
         raise ValueError("Kristal hierarchy manifest entries must be a list")
 
-    refs = {str(e.get("kristal_ref")) for e in entries}
-    if len(refs) != len(entries):
-        raise ValueError("Duplicate kristal_ref in hierarchy manifest")
+    validate_topology(entries, hierarchy.get("root_kristal_ref"))
 
     result: list[dict[str, Any]] = []
     kind_counts: dict[str, int] = {}
@@ -66,8 +101,6 @@ def build_kristals(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         parent = entry.get("parent_kristal_ref")
         if not ref or not kind or not title:
             raise ValueError(f"Malformed hierarchy entry: {entry}")
-        if parent is not None and parent not in refs:
-            raise ValueError(f"Unresolved parent {parent} for {ref}")
 
         rel = str(entry.get("path") or "")
         marker = "local/uckk/atlas/kristals/"

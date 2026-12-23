@@ -78,3 +78,15 @@ Kristal UCKK -> Kristal voie -> Kristal cours -> interprétation IA -> Univers-C
 ```
 
 Moodle reste l’état transactionnel; le Kristal reste la source d’information.
+
+## Contrôles de préparation
+
+Le constructeur `05_TOOLS/Build-UckkBootstrapManifest.py` vérifie la hiérarchie avant de charger les fichiers. Une seule université doit porter les dix voies. Chaque voie doit porter exactement dix cours. Un cours déplacé d’une voie à l’autre peut conserver le total de 111 objets tout en invalidant la répartition. Une racine déclarée différente, une boucle de parenté ou un identifiant ambigu invalide également la préparation.
+
+Depuis le dossier du moteur, la vérification sur des fichiers synthétiques est autonome.
+
+```text
+python -B -m unittest discover -s tests/python -p test_uckk_bootstrap_builder.py -v
+```
+
+Le contrôle de l’instance complète reste séparé et obligatoire avant toute conclusion sur le lot réel. `tests/python/test_uckk_bootstrap_manifest.py` requiert le dossier frère `mediatheque-uckk/bootstrap` avec le plan, les artefacts Kristal et leur manifeste, l’inventaire du Korpus et le catalogue des références externes. Les essais synthétiques ne remplacent aucune de ces pièces.
